@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tekken 8 Tournament</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1b1b1f;--mut:#6b6b75;--line:#d9d7d0;--acc:#c1272d;--win:#e3f4e8;--winb:#2e8b57;--wrn:#a86b00;--sel:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c20;--ink:#ececf1;--mut:#9a9aa6;--line:#34343b;--acc:#ff5a5f;--win:#16301f;--winb:#4cc27f;--wrn:#e0a63a;--sel:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c20;--ink:#ececf1;--mut:#9a9aa6;--line:#34343b;--acc:#ff5a5f;--win:#16301f;--winb:#4cc27f;--wrn:#e0a63a;--sel:#6ea0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 14px 4px}
+h1{margin:0;font-size:20px}h1 span{color:var(--acc)}
+.sub,.note{color:var(--mut);font-size:13px;margin:2px 0 0}
+.note{margin:0 0 10px;max-width:70ch}
+button{font:inherit;cursor:pointer;color:inherit}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.btn.on,.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.s{padding:5px 10px;font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:thin}
+.tabs .btn{white-space:nowrap}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:4px 14px 8px;align-items:center}
+input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0;flex:1 1 160px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.chip{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--mut)}
+.chip.ok{color:var(--winb);border-color:var(--winb)}.chip.bad{color:var(--acc);border-color:var(--acc)}.chip.wrn{color:var(--wrn);border-color:var(--wrn)}
+button.chip{cursor:pointer}
+#toast{margin:0 14px 8px;padding:8px 12px;border-radius:8px;background:var(--card);border:1px solid var(--acc);display:none;font-size:14px}
+#toast button{margin:6px 8px 0 0}#toast input{display:block;width:100%;margin-top:6px}
+#found{padding:0 14px}
+.fd{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:14px}
+.fd b{display:block}.fd small{color:var(--mut)}
+.fd button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:6px 0;margin-top:4px;font-size:13px}
+.fd .st{font-weight:600}.fd .won{color:var(--winb)}.fd .lost{color:var(--acc)}.fd .next{color:var(--sel)}
+main{padding:0 14px 40px}
+.sbar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px;align-items:center}
+.grp{margin:16px 0 4px;font-size:15px;display:flex;gap:8px;align-items:baseline}
+.grp small{font-weight:400;color:var(--mut);font-size:12px}
+.bracket{display:flex;gap:18px;overflow-x:auto;padding:6px 0 14px;align-items:stretch}
+.round{display:flex;flex-direction:column;min-width:210px;flex:0 0 210px}
+.round h3{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.ms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:8px}
+.round.pi .ms{justify-content:flex-start}
+.m{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;scroll-margin:120px}
+.m.clash{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.m.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--sel)}100%{box-shadow:0 0 0 0 transparent}}
+.mh{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);padding:2px 10px;border-bottom:1px solid var(--line);letter-spacing:.03em}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 10px;color:var(--ink)}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row:disabled{cursor:default;color:var(--mut)}
+.row.win{background:var(--win);box-shadow:inset 3px 0 var(--winb);color:var(--ink)}
+.row.lose{opacity:.45;text-decoration:line-through}
+.row.ph b{font-style:italic;font-weight:500}
+.row.hit{outline:2px solid var(--acc);outline-offset:-2px}
+.row.sw{cursor:pointer;color:var(--ink)}.row.sw:hover{background:var(--bg)}
+.row.sel{outline:2px solid var(--sel);outline-offset:-2px;background:var(--bg)}
+.tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.tag.wd{color:var(--acc)}.tag.wo{color:var(--winb)}
+.box{min-width:190px;align-self:center;text-align:center;border:2px solid var(--acc);border-radius:12px;padding:12px;background:var(--card)}
+.box div{font-size:12px;color:var(--mut)}.box b{display:block;font-size:16px}
+.box.q{border-color:var(--winb)}
+.gf{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.gf .m{width:230px}
+details.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.stage>summary{padding:10px 12px;cursor:pointer;list-style-position:inside}
+details.stage>summary small{color:var(--mut)}
+details.stage .in{padding:0 12px 6px;background:var(--bg);border-top:1px solid var(--line)}
+.cardp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.cardp h3{margin:0 0 8px;font-size:15px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.tbl th,.tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left}
+.tbl td small{display:block;color:var(--mut);font-size:11px}
+.tbl tr.adv td:first-child{box-shadow:inset 3px 0 var(--winb)}
+.rrm{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 8px;align-items:center;font-size:13px}
+.rrm .a{text-align:right}.rrm .wo{font-size:11px;color:var(--winb);text-align:center}
+.rrm select{padding:3px 4px;font-size:13px}
+.mem{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mem button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 8px;font-size:13px}
+.mem button.sel{outline:2px solid var(--sel)}
+section.pp form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px}
+.pl li div{flex:1;min-width:0}.pl small{display:block;color:var(--mut);font-size:12px}
+.pl li.out b{text-decoration:line-through;color:var(--mut)}
+.x{background:none;border:1px solid var(--line);color:var(--acc);border-radius:6px;padding:4px 9px}.x.n{color:var(--ink)}
+.warn{background:var(--card);border:1px solid var(--wrn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.warn h4{margin:0 0 4px;font-size:14px;color:var(--wrn)}.warn p{margin:0 0 6px;color:var(--mut);font-size:13px}.warn ul{margin:0;padding-left:18px}
+.pick{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0 10px;background:var(--bg)}
+.pick h5{margin:8px 0 4px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.pick label{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:14px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.frow label{display:flex;gap:6px;align-items:center}
+ol.rules{padding-left:22px;max-width:75ch}ol.rules li{margin-bottom:6px}
+[hidden]{display:none!important}
+/* ---------- print ---------- */
+#print{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#111!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+}
+.pg{width:277mm;height:189mm;overflow:hidden;break-after:page;page-break-after:always;font-family:Helvetica,Arial,sans-serif;color:#111;background:#fff}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-bottom:.5mm solid #c1272d;padding-bottom:1.6mm;margin-bottom:2mm;height:15mm}
+.pg .ph h2{margin:0;font-size:5.4mm;line-height:1.1}
+.pg .ph p{margin:.8mm 0 0;font-size:2.9mm;color:#444;line-height:1.3}
+.pg .ph .r{font-size:2.7mm;color:#555;text-align:right;white-space:nowrap;line-height:1.4}
+.pg .ph .r b{color:#c1272d;font-size:3.4mm;letter-spacing:.3mm}
+.pg svg{display:block;width:277mm;height:170mm}
+.cov{padding-top:4mm}
+.cov h1{font-size:13mm;margin:0;letter-spacing:.4mm}.cov h1 span{color:#c1272d}
+.cov .meta{font-size:3.2mm;color:#555;margin:1mm 0 5mm}
+.cov .cols{display:grid;grid-template-columns:1fr 1fr;gap:9mm}
+.cov h3{font-size:4mm;margin:0 0 1.6mm;color:#c1272d;text-transform:uppercase;letter-spacing:.3mm}
+.cov ol,.cov ul{margin:0 0 4mm;padding-left:5mm;font-size:3.05mm;line-height:1.42}
+.cov li{margin-bottom:.7mm}
+.cov table{border-collapse:collapse;font-size:3mm;width:100%;margin-bottom:4mm}
+.cov td{padding:.7mm 1mm;border-bottom:.2mm solid #ddd}.cov td:last-child{text-align:right;color:#555}
+.rrp{display:grid;grid-template-columns:repeat(2,1fr);gap:5mm;font-size:2.9mm}
+.rrp table{border-collapse:collapse;width:100%}.rrp th,.rrp td{border:.25mm solid #999;padding:.8mm 1mm;height:6mm;text-align:center}
+.rrp td:first-child,.rrp th:first-child{text-align:left;width:38%}.rrp td.x{background:#ddd}
+.rrp h4{margin:0 0 1mm;font-size:3.6mm}
+</style></head><body>
+<header><h1>TEKKEN 8 <span>Tournament</span></h1>
+<div class="sub">Each campus counts as its own university. Tap a player's name to advance them.</div></header>
+<nav class="tabs" id="tabs"></nav>
+<div class="bar"><input id="find" type="search" placeholder="Find a player – where's my match?" autocomplete="off"><button class="btn" id="share">Share link</button><button class="btn" id="prt">Print brackets</button></div>
+<div id="found"></div>
+<div class="chips" id="chips"></div>
+<div id="toast" role="status"></div>
+<main id="view"></main>
+<div id="print"></div>
+<script>
+/* =================== DATA =================== */
+// Each key is a separate university for the "same university" rules. Campuses are separate.
+const U={AUST:"Abbottabad University (AUST)",STMU:"Shifa Tameer-e-Millat University",BU:"Bahria University",AIOU:"Allama Iqbal Open University",CWAH:"COMSATS – Wah",NUST:"NUST Islamabad",UOK:"University of Kotli (AJK)",QAU:"Quaid-i-Azam University",CUST:"City University Peshawar (CUST)",NSU:"National Skill University",GCWUS:"GC Women University Sialkot",IIUI:"International Islamic University",CABT:"COMSATS – Abbottabad",UOG:"University of Gujrat",IQRA:"IQRA University Islamabad",UOH:"University of Haripur",INU:"IQRA National University Peshawar",NUML:"NUML Islamabad",IST:"Institute of Space Technology",CATK:"COMSATS – Attock",CISB:"COMSATS – Islamabad"};
+// From the registration PDF, with duplicate registrations removed (see MERGED below).
+const RAW=`AUST:Ackermans,Fraggers,Hamid,Ahmed,Inamullah Malik
+STMU:Atif Shehzad,Wasim Abbas,Aman Masood,Muhammad Ali
+BU:Umair Shahid
+AIOU:The Eagle
+CWAH:Muhammad Abu Bakar Siddiqui,Muhammad Rehan Siddiqui,Azam Imtiaz,Azan Gohar,M Uzair
+NUST:Zuhair Hassan,Muhammad Salman
+UOK:Hassan Saleem,Abdal Shafiq,Ali Ammad,Aman Fareed
+QAU:Haider Ali
+CUST:Mohammed Sajawal,Ghani Ur Rehman,Sara Naeem,Abdullah Umair,Ashar Saeed,Ali Ahmed,Saif Ud Din
+NSU:Nizamudin
+GCWUS:Safa Rehman
+IIUI:Absaar Asif
+CABT:Hussain Ali
+UOG:Abdullah Gujjar
+IQRA:Ayesha Khan,Zain ul Abiden
+UOH:Rayyan Elahi,Abdullah Nasir
+INU:Hammad Azam,Idrees Khan,Arman Ghayas,Faisal Azam,Syed Kazim,Farhan Butt
+NUML:M. Taimoor,Abdur Rehman
+IST:Muhammad Rayaan,Shahzaib
+CATK:Muhammad Zohaib Tariq,Izhan Javed
+CISB:Syed Babar Hasnain Ali Naqvi,Abdul Rahman Ahmed,Muhammad Soban Sahu,Muhammad Hamza Masud,Ahmed,Ali,Muhammad Awais,Muhammad Ahmad,M Taha Bilal,Maarij Qazi,Muhammad Ashir Khurram,Muhammad Ali,M. Hadi Ali,Muhammad Ismail Hassan,Muhammad Basil,Imtanan Azam,Hanzala Mubashir Faheem,Muhammad Ali Khan,Arwad Rashique,Muhammad Jazib Hafeez,Ibrahim Khurram,M. Hussain,Muhammad Ahmad Amjad,Irtaza Hur,Mateen Ahmad,Muhammad Hassan Raza,Muhammad Ibrahim Nawaz Malik,Muhammad Ibrahim,Khawaja Ayaan Ul Konain,M. Bilal Haider,M. Arslan Bahoo,M. Abidullah`;
+// Duplicate registrations removed from the PDF list: [removed entry, kept as, campus, reason]
+const MERGED=[
+["ATIF_KAITO","Atif Shehzad","STMU","same submitter & email (#2, #16)"],
+["Hamza Masud","Muhammad Hamza Masud","CISB","same pair with Soban Sahu (#42, #44)"],
+["M. Awais","Muhammad Awais","CISB","same pair re-submitted (#48, #70)"],
+["Ahmad","Muhammad Ahmad","CISB","same pair re-submitted (#48, #70)"],
+["Imtinan Azam","Imtanan Azam","CISB","same pair re-submitted (#56, #74)"],
+["Hanzala","Hanzala Mubashir Faheem","CISB","same pair re-submitted (#56, #75)"],
+["Maarij","Maarij Qazi","CISB","very likely same person (#43, #49)"],
+["Hadi","M. Hadi Ali","CISB","very likely same person (#51, #69)"],
+["Ayaan","Khawaja Ayaan Ul Konain","CISB","very likely same person (#57, #72)"],
+["Irtaza","Irtaza Hur","CISB","very likely same person (#51, #64, #68)"]];
+const RULES=["All matches will be played on Tekken 8.","All matches, except the Semi-Finals and Grand Final, will be played in a Best of 3 format.","Semi-Finals and Grand Final will be played in a Best of 5 format.","Participants are instructed to bring their own controllers or keyboards for the competition.","All participants must report to the designated tournament area before their scheduled matches.","Players must follow the instructions of tournament organizers and referees.","Any form of cheating, unfair play or misconduct is strictly prohibited.","Participants must maintain discipline and demonstrate good sportsmanship throughout the event.","Any technical issues or disputes must be reported immediately to the referee.","Abusive language, inappropriate behaviour or deliberate disruption of matches may result in disqualification.","Participants must compete under their registered names. Substitution is not allowed.","All participants must show respect towards the organizers and event management. Any form of disrespect, misconduct, misbehaviour or violation of event discipline will result in strict disciplinary action.","The referee's decision will be final and binding on all participants."];
+// The official draw code. Same code = same draw on every device.
+const DRAW_SEED='tekken8-2026';
+
+/* =================== HELPERS =================== */
+const $=s=>document.querySelector(s);
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
+const ukey=u=>norm(u).replace(/[–—\-_,.()]/g,' ').replace(/\s+/g,' ').trim();   // full name incl. campus
+const pkey=p=>norm(p.name)+'|'+ukey(p.uni);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let a=fnv(String(seed));return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newSeed=()=>{const b=new Uint32Array(1);crypto.getRandomValues(b);return b[0].toString(36).toUpperCase()};
+const canonUni=u=>{u=u.trim().replace(/\s+/g,' ');if(U[u.toUpperCase()])return U[u.toUpperCase()];const k=ukey(u);return Object.values(U).find(v=>ukey(v)===k)||u};
+const GL=g=>String.fromCharCode(65+g);   // group letter
+const b64u=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+
+/* =================== ROSTER =================== */
+const H=fnv(RAW+JSON.stringify(U)).toString(36);
+const BASE=[];
+RAW.split('\n').forEach(l=>{const i=l.indexOf(':'),c=l.slice(0,i).trim(),uni=U[c]||c;
+  l.slice(i+1).split(',').forEach(n=>{n=n.trim().replace(/\s+/g,' ');if(!n)return;
+    if(BASE.some(p=>pkey(p)===pkey({name:n,uni})))return;BASE.push({id:BASE.length+1,name:n,uni})})});
+
+/* =================== STATE =================== */
+const KEY='tk8v3';
+let S,PM,RM,OUT,VIEW='main',EDIT=null,SEL=null,stale=false;
+const OPEN=new Set(),NSEL=new Set();
+const players=()=>BASE.concat(S.added).filter(p=>!RM.has(p.id));
+const P=id=>PM.get(id);
+const st=id=>S.stages.find(x=>x.id===id);
+function refresh(){PM=new Map(BASE.concat(S.added).map(p=>[p.id,p]));RM=new Set(S.removed);OUT=new Set(S.out)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const valid=d=>d&&d.v===3&&d.h===H&&Array.isArray(d.stages)&&Array.isArray(d.added)&&Array.isArray(d.removed)&&Array.isArray(d.out);
+function fresh(){S={v:3,h:H,added:[],removed:[],out:[],seq:1,stages:[]};refresh();S.stages=defaultStages(DRAW_SEED)}
+
+/* =================== ENTRIES ===================
+   A bracket slot holds an "entry": a player id (number), or a placeholder string:
+   "Q|stage|k"  = k-th qualifier of a knockout stage     "G|stage|g|rank" = rank-th of group g
+   ent() resolves it: id > 0 = player, 0 = nobody (bye / removed), null = not decided yet. */
+function ent(e){
+  if(e==null)return 0;
+  if(typeof e==='number')return RM.has(e)||!PM.has(e)?0:e;
+  const a=String(e).split('|'),s=st(a[1]);if(!s)return 0;
+  if(a[0]==='Q'&&s.type==='ko'){const q=koQual(s)[+a[2]];return q===undefined?0:q}
+  if(a[0]==='G'&&s.type==='rr'&&s.groups[+a[2]]){const t=standings(s,+a[2]);if(!t.done)return null;const r=t.rows[+a[3]];return r?r.id:0}
+  return 0;
+}
+function entKey(e){
+  if(typeof e==='number'){const p=P(e);return p?ukey(p.uni):'?'}
+  const a=String(e).split('|'),s=st(a[1]);
+  if(a[0]==='Q')return s&&s.campus?ukey(s.campus):'stage|'+a[1];
+  return 'grp|'+a[1]+'|'+a[2];
+}
+function entLabel(e){
+  const a=String(e).split('|'),s=st(a[1]);
+  if(a[0]==='Q')return{b:'Qualifier '+(+a[2]+1),s:s?(s.campus||s.name):''};
+  if(a[0]==='G')return{b:'Group '+GL(+a[2])+' #'+(+a[3]+1),s:s?s.name:''};
+  return{b:'TBD',s:''};
+}
+
+/* =================== DRAW ===================
+   Byes go to the standard seeded positions (spread evenly). Then a seeded local search
+   places entries so that same-university entries meet as LATE as possible:
+   never in Round 1, not in a bye player's first match, then later rounds weighted less. */
+function drawSlots(entries,keyOf,seed){
+  const n=entries.length;let size=2;while(size<n)size*=2;
+  const R=Math.log2(size),half=size/2,byes=size-n;
+  let o=[0];while(o.length<half){const m=o.length*2;o=o.flatMap(x=>[x,m-1-x])}
+  const open=[],byeS=new Uint8Array(size);
+  for(let m=0;m<half;m++){open.push(2*m);if(o[m]<byes)byeS[2*m]=1;else open.push(2*m+1)}
+  const gi={},g=new Int32Array(n),mem=[];
+  entries.forEach((e,i)=>{const k=keyOf(e);if(!(k in gi)){gi[k]=mem.length;mem.push([])}g[i]=gi[k];mem[gi[k]].push(i)});
+  const W=(a,b)=>{const L=31-Math.clz32(a^b);
+    if(L===0)return 1e12;if(L===1)return byeS[a]&&byeS[b]?1e12:byeS[a]||byeS[b]?1e9:1e6;return 4**(R-1-L)};
+  const rand=rng(seed),slot=new Int32Array(n),at=new Int32Array(size).fill(-1);
+  shuffle([...Array(n).keys()],rand).forEach((p,i)=>{slot[p]=open[i];at[open[i]]=p});
+  if(mem.length>1){
+    const cost=(p,s)=>{let c=0;for(const q of mem[g[p]])if(q!==p)c+=W(s,slot[q]);return c};
+    for(let pass=0;pass<60;pass++){let better=false;const ord=shuffle([...Array(n).keys()],rand);
+      for(const p of ord)for(const q of ord){if(g[p]===g[q])continue;const a=slot[p],b=slot[q];
+        if(cost(p,b)+cost(q,a)<cost(p,a)+cost(q,b)){slot[p]=b;slot[q]=a;at[a]=q;at[b]=p;better=true}}
+      if(!better)break}
+  }
+  return [...at].map(i=>i<0?null:entries[i]);
+}
+// Split entries into k groups, spreading each university across groups as evenly as possible.
+function makeGroups(entries,k,keyOf,seed){
+  const r=rng(seed),by={};shuffle(entries.slice(),r).forEach(e=>(by[keyOf(e)]=by[keyOf(e)]||[]).push(e));
+  const G=[...Array(k)].map(()=>[]);
+  Object.values(by).sort((a,b)=>b.length-a.length).forEach(list=>list.forEach(e=>{
+    const kk=keyOf(e);let best=0,bs=Infinity;
+    G.forEach((g,i)=>{const sc=g.filter(x=>keyOf(x)===kk).length*1000+g.length;if(sc<bs){bs=sc;best=i}});G[best].push(e)}));
+  return G.map(g=>shuffle(g,r));
+}
+// The format: campuses with 3+ players → campus qualifier (top 2 go through).
+// Everyone else goes straight into the main bracket, which is split into Group A / Group B.
+function defaultStages(seed){
+  const by={};players().forEach(p=>(by[ukey(p.uni)]=by[ukey(p.uni)]||[]).push(p));
+  const camps=Object.values(by).sort((a,b)=>a[0].uni.localeCompare(b[0].uni)),out=[],main=[],qc={};
+  for(const c of camps){const ids=c.map(p=>p.id).sort((a,b)=>a-b);
+    if(ids.length>=3){const id='q-'+ukey(c[0].uni).replace(/ /g,'-');qc[id]=ukey(c[0].uni);
+      out.push({id,type:'ko',kind:'qual',name:c[0].uni+' qualifier',campus:c[0].uni,keep:2,bo5:0,win:{},slots:drawSlots(ids,entKey,seed+'|'+id)});
+      main.push('Q|'+id+'|0','Q|'+id+'|1')}
+    else main.push(...ids)}
+  if(main.length>=2)out.push({id:'main',type:'ko',kind:'main',name:'Main bracket',keep:1,bo5:2,halves:main.length>=4,win:{},
+    slots:drawSlots(main,e=>typeof e==='string'?qc[e.split('|')[1]]:entKey(e),seed+'|main')});
+  return out;
+}
+
+/* =================== KNOCKOUT =================== */
+const KR=s=>Math.log2(s.slots.length);
+const rootR=s=>KR(s)-1-Math.log2(s.keep||1);
+function side(s,r,m,i){return r===0?ent(s.slots[2*m+i]):res(s,r-1,2*m+i)}
+function res(s,r,m){
+  const a=side(s,r,m,0),b=side(s,r,m,1),w=s.win[r+'-'+m];
+  if(w&&a>0&&b>0&&(w===a||w===b))return w;
+  if(a===null||b===null)return null;
+  const A=a>0&&!OUT.has(a),B=b>0&&!OUT.has(b);
+  if(A&&B)return null;
+  return A?a:B?b:0;   // walkover / bye
+}
+const koQual=s=>[...Array(s.keep||1)].map((_,k)=>res(s,rootR(s),k));
+const isBye=(s,m)=>s.slots[2*m]==null||s.slots[2*m+1]==null;
+function matchNums(s){const N={};let n=0;for(let r=0;r<=rootR(s);r++)for(let m=0;m<s.slots.length>>(r+1);m++)if(r>0||!isBye(s,m))N[r+'-'+m]=++n;return N}
+function boOf(s,r){return s.bo5&&r>=KR(s)-s.bo5?'Bo5':'Bo3'}
+function rName(s,r){
+  const R=KR(s),half=s.slots.length/2,byes=s.slots.filter(x=>x==null).length;
+  if(r===0&&byes>half-byes&&rootR(s)>0)return'Play-in';
+  if((s.keep||1)>1)return r===rootR(s)?'Qualifying matches':'Round '+(r+1);
+  const l=R-r;
+  if(l===1)return s.kind==='main'?'Grand Final':'Final';
+  if(l===2)return s.halves?'Semi-final (group final)':'Semi-finals';
+  if(l===3)return'Quarter-finals';
+  return'Round of '+2**l;
+}
+
+/* =================== GROUP STAGE (round robin) =================== */
+function rrPairs(n){const a=[...Array(n).keys()];if(n%2)a.push(-1);const N=a.length,out=[];
+  for(let r=0;r<N-1;r++){for(let i=0;i<N/2;i++){const x=a[i],y=a[N-1-i];if(x>=0&&y>=0)out.push([Math.min(x,y),Math.max(x,y)])}a.splice(1,0,a.pop())}
+  return out}
+const WINS=s=>((s.bo||3)+1)/2;
+function rrScore(s,g,i,j){
+  const v=s.sc[g+':'+i+':'+j],a=ent(s.groups[g][i]),b=ent(s.groups[g][j]);
+  if(v&&a>0&&b>0)return{v,auto:false};
+  if(a===null||b===null)return null;
+  const A=a>0&&!OUT.has(a),B=b>0&&!OUT.has(b);
+  if(A&&B)return null;
+  return{v:A?[WINS(s),0]:B?[0,WINS(s)]:[0,0],auto:true};
+}
+function standings(s,g){
+  const es=s.groups[g],rows=es.map((e,i)=>({i,e,id:ent(e),p:0,w:0,l:0,gf:0,ga:0}));let done=true;const h2h={};
+  for(const[i,j]of rrPairs(es.length)){const r=rrScore(s,g,i,j);if(!r){done=false;continue}const[x,y]=r.v;if(x===y)continue;
+    const A=rows[i],B=rows[j];A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;if(x>y){A.w++;B.l++;h2h[i+':'+j]=i}else{B.w++;A.l++;h2h[i+':'+j]=j}}
+  rows.sort((A,B)=>B.w-A.w||(B.gf-B.ga)-(A.gf-A.ga)||B.gf-A.gf||((h2h[Math.min(A.i,B.i)+':'+Math.max(A.i,B.i)]===B.i)?1:(h2h[Math.min(A.i,B.i)+':'+Math.max(A.i,B.i)]===A.i)?-1:0)||A.i-B.i);
+  return{rows,done:done&&rows.every(r=>r.id!==null)};
+}
+
+/* =================== CONSISTENCY =================== */
+function sanitizeAll(){
+  let ch=true;
+  while(ch){ch=false;
+    for(const s of S.stages){
+      if(s.type==='ko'){const R=KR(s),rr=rootR(s);
+        for(const k in s.win){const[r,m]=k.split('-').map(Number),w=s.win[k];
+          if(!(r<=rr&&m<s.slots.length>>(r+1))){delete s.win[k];ch=true;continue}
+          const a=side(s,r,m,0),b=side(s,r,m,1);if(!(a>0&&b>0&&(w===a||w===b))){delete s.win[k];ch=true}}}
+      else for(const k in s.sc){const[g,i,j]=k.split(':').map(Number),G=s.groups[g];
+        if(!G||!(i<G.length&&j<G.length)||!(ent(G[i])>0&&ent(G[j])>0)){delete s.sc[k];ch=true}}
+    }
+  }
+}
+const stageHasResults=s=>Object.keys(s.type==='ko'?s.win:s.sc).length>0;
+const anyResults=()=>S.stages.some(stageHasResults);
+
+/* =================== TOAST =================== */
+let tT;
+function toast(msg,fn,extra){
+  clearTimeout(tT);const t=$('#toast');t.textContent=msg;t.style.display='block';if(extra)t.append(extra);
+  if(fn){const b=document.createElement('button');b.className='btn p';b.textContent='Confirm';b.onclick=()=>{t.style.display='none';fn()};
+    const c=document.createElement('button');c.className='btn';c.textContent='Cancel';c.onclick=()=>t.style.display='none';t.append(b,c);t.scrollIntoView({block:'nearest'})}
+  else tT=setTimeout(()=>t.style.display='none',extra?20000:4000);
+}
+const ask=(cond,msg,fn)=>cond?toast(msg,fn):fn();
+
+/* =================== RENDER: knockout =================== */
+function rowHTML(s,r,m,i,id,opp,w,ex,N,edit,playable){
+  const slot=2*m+i,attrs=`data-s="${esc(s.id)}" data-r="${r}" data-m="${m}"`;
+  if(edit&&r===0){
+    const e=s.slots[slot],sel=SEL&&SEL.s===s.id&&SEL.k===slot;
+    let inner;if(e==null)inner='<b>BYE</b><small>&nbsp;</small>';else if(typeof e==='number'){const p=P(e);inner=p?`<b>${esc(p.name)}</b><small>${esc(p.uni)}</small>`:'<b>—</b><small>&nbsp;</small>'}
+    else{const L=entLabel(e);inner=`<b>${esc(L.b)}</b><small>${esc(L.s)}</small>`}
+    return `<button class="row sw${sel?' sel':''}" ${attrs} data-slot="${slot}">${inner}</button>`;
+  }
+  const p=id>0&&P(id);
+  if(p){
+    let cls=w>0?(w===id?'win':'lose'):'',tag='';
+    if(OUT.has(id))tag='<span class="tag wd">withdrawn</span>';
+    else if(w===id&&!ex&&opp>0)tag='<span class="tag wo">walkover</span>';
+    return `<button class="row ${cls}" ${attrs} data-id="${id}"${playable?'':' disabled'}><b>${esc(p.name)}${tag}</b><small>${esc(p.uni)}</small></button>`;
+  }
+  let b='TBD',sm='&nbsp;',ph='';
+  if(id===0)b=r===0?'BYE':'—';
+  else if(r===0){const L=entLabel(s.slots[slot]);b=L.b;sm=esc(L.s);ph=' ph'}
+  else{const src=(r-1)+'-'+(2*m+i);if(N[src]){b='Winner of M'+N[src];ph=' ph'}
+    else if(r===1&&isBye(s,2*m+i)){const e=s.slots[2*(2*m+i)]??s.slots[2*(2*m+i)+1];if(typeof e==='string'){const L=entLabel(e);b=L.b;sm=esc(L.s);ph=' ph'}}}
+  return `<button class="row${ph}" ${attrs} disabled><b>${esc(b)}</b><small>${sm}</small></button>`;
+}
+function cardHTML(s,r,m,N,edit){
+  const k=r+'-'+m,a=side(s,r,m,0),b=side(s,r,m,1),w=res(s,r,m),ex=s.win[k];
+  const playable=!edit&&a>0&&b>0&&(ex||(!OUT.has(a)&&!OUT.has(b)));
+  let clash='';
+  if(s.kind!=='qual'&&r===0){
+    if(edit){const x=s.slots[2*m],y=s.slots[2*m+1];if(x!=null&&y!=null&&entKey(x)===entKey(y))clash=' clash'}
+    else if(a>0&&b>0&&ukey(P(a).uni)===ukey(P(b).uni))clash=' clash'}
+  const hd=`<div class="mh"><span>${N[k]?'M'+N[k]:edit&&r===0?'bye':''}</span><span>${N[k]||!edit?boOf(s,r):''}</span></div>`;
+  return `<div class="m${clash}" id="c-${esc(s.id)}-${k}">${hd}`+rowHTML(s,r,m,0,a,b,w,ex,N,edit,playable)+rowHTML(s,r,m,1,b,a,w,ex,N,edit,playable)+'</div>';
+}
+function treeHTML(s,top,lo,hi,N,edit){
+  let h='<div class="bracket">';
+  for(let r=0;r<=top;r++){
+    const a=lo<<(top-r),b=(hi+1)<<(top-r);let cards='';
+    for(let m=a;m<b;m++){if(r===0&&!edit&&isBye(s,m))continue;cards+=cardHTML(s,r,m,N,edit)}
+    if(!cards)continue;
+    h+=`<div class="round${rName(s,r)==='Play-in'?' pi':''}"><h3>${esc(rName(s,r))} · ${boOf(s,r)}</h3><div class="ms">${cards}</div></div>`;
+  }
+  return h;
+}
+function nameBox(id,label,cls){const p=id>0&&P(id);return `<div class="box ${cls||''}"><div>${label}</div><b>${p?esc(p.name):id===0?'—':'TBD'}</b>${p?`<div>${esc(p.uni)}</div>`:''}</div>`}
+function stageBar(s){
+  const ed=EDIT===s.id;
+  let h=`<div class="sbar"><button class="btn s${ed?' on':''}" data-act="edit" data-sid="${esc(s.id)}">${ed?'Done editing':'Edit draw'}</button>`+
+    `<button class="btn s" data-act="redraw" data-sid="${esc(s.id)}">Redraw</button><button class="btn s" data-act="reset" data-sid="${esc(s.id)}">Reset results</button>`;
+  if(s.type==='rr')h+=`<span class="frow" style="margin:0">Knockout from top <select data-top="${esc(s.id)}">${[1,2,3,4].map(n=>`<option${n===2?' selected':''}>${n}</option>`).join('')}</select> per group <button class="btn s" data-act="kofrom" data-sid="${esc(s.id)}">Create</button></span>`;
+  if(s.kind==='custom')h+=`<button class="btn s" data-act="del" data-sid="${esc(s.id)}">Delete stage</button>`;
+  h+='</div>';
+  if(ed)h+=`<p class="note"><b>Edit mode:</b> ${s.type==='ko'?'tap one slot, then another, to swap them (byes and qualifier slots too). Red cards = same university in Round 1.':'tap one player, then another in a different group, to swap them.'}</p>`;
+  return h;
+}
+function koStats(s){
+  const R=KR(s),ents=s.slots.map((e,i)=>[e,i]).filter(x=>x[0]!=null);let r1=0,early=R;
+  for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++)if(entKey(ents[i][0])===entKey(ents[j][0])){
+    const L=31-Math.clz32(ents[i][1]^ents[j][1]);if(L===0)r1++;early=Math.min(early,L)}
+  return{n:ents.length,byes:s.slots.length-ents.length,r1,early,plays:s.slots.length/2-(s.slots.length-ents.length)};
+}
+function koView(s){
+  const N=matchNums(s),edit=EDIT===s.id,R=KR(s),t=koStats(s);let h=stageBar(s);
+  let c=`<span class="chip">${t.n} ${s.kind==='qual'?'players':'entrants'}</span>`;
+  if(t.byes&&rName(s,0)==='Play-in')c+=`<span class="chip">${t.plays} play-in match${t.plays>1?'es':''} · ${t.byes} go straight to ${esc(rName(s,1))}</span>`;
+  else if(t.byes)c+=`<span class="chip">${t.byes} bye${t.byes>1?'s':''} (go straight to Round 2)</span>`;
+  if(s.kind!=='qual'){
+    c+=t.r1?`<span class="chip bad">${t.r1} same-university Round 1 match(es)</span>`:'';
+    if(t.early===R)c+='<span class="chip ok">✓ No two players from the same university anywhere in this bracket</span>';
+    else if(t.early===R-1&&s.halves)c+='<span class="chip ok">✓ Same-university players are in opposite groups – they can only meet in the Grand Final</span>';
+    else if(!t.r1)c+=`<span class="chip ok">✓ No same-university match in Round 1</span><span class="chip">Earliest same-university meeting: ${esc(rName(s,t.early))}</span>`;
+  }
+  h+=`<div class="chips" style="padding:0 0 4px">${c}</div>`;
+  if(s.halves&&R>=2){
+    for(const g of [0,1]){const gw=res(s,R-2,g);
+      h+=`<h2 class="grp">Group ${GL(g)} <small>winner goes to the Grand Final</small></h2>`+treeHTML(s,R-2,g,g,N,edit)+nameBox(gw,'Group '+GL(g)+' winner','q')+'</div>'}
+    const c2=res(s,R-1,0);
+    h+=`<h2 class="grp">Grand Final <small>${boOf(s,R-1)}</small></h2><div class="gf">${cardHTML(s,R-1,0,N,edit)}${nameBox(c2,'🏆 CHAMPION')}</div>`;
+  }else{
+    const top=rootR(s),keep=s.keep||1;
+    h+=treeHTML(s,top,0,keep-1,N,edit);
+    if(keep===1)h+=nameBox(res(s,top,0),s.kind==='main'?'🏆 CHAMPION':'🏆 WINNER');
+    else h+=`<div class="box q"><div>✓ QUALIFIED</div>${koQual(s).map((id,k)=>{const p=id>0&&P(id);return `<b>${p?esc(p.name):'Qualifier '+(k+1)+': TBD'}</b>`}).join('')}</div>`;
+    h+='</div>';
+  }
+  return h;
+}
+
+/* =================== RENDER: group stage =================== */
+function rrView(s){
+  let h=stageBar(s);const edit=EDIT===s.id;
+  const sameIn=s.groups.reduce((n,g)=>{const c={};g.forEach(e=>{const k=entKey(e);c[k]=(c[k]||0)+1});return n+Object.values(c).reduce((x,v)=>x+(v>1?v-1:0),0)},0);
+  h+=`<div class="chips" style="padding:0 0 4px"><span class="chip">${s.groups.reduce((n,g)=>n+g.length,0)} players · ${s.groups.length} group${s.groups.length>1?'s':''} · Best of ${s.bo||3}</span>`+
+    (sameIn?`<span class="chip wrn">${sameIn} extra same-university player(s) share a group (unavoidable with this many groups)</span>`:'<span class="chip ok">✓ No two players from the same university in a group</span>')+
+    '<span class="chip">Ranking: wins → game difference → games won → head-to-head</span></div><div class="groups">';
+  s.groups.forEach((G,g)=>{
+    const t=standings(s,g);
+    h+=`<div class="cardp" id="c-${esc(s.id)}-g${g}"><h3>Group ${GL(g)}${t.done?' <span class="chip ok">complete</span>':''}</h3>`;
+    if(edit){h+='<div class="mem">'+G.map((e,i)=>{const id=ent(e),p=id>0&&P(id),L=typeof e==='string'&&entLabel(e),sel=SEL&&SEL.s===s.id&&SEL.g===g&&SEL.i===i;
+      return `<button data-gm="${g}:${i}" data-sid="${esc(s.id)}" class="${sel?'sel':''}">${esc(p?p.name:L?L.b+' '+L.s:'—')}</button>`}).join('')+'</div>'}
+    h+='<table class="tbl"><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>L</th><th>+/-</th></tr>'+t.rows.map((r,k)=>{const p=r.id>0&&P(r.id),L=!p&&typeof r.e==='string'?entLabel(r.e):null;
+      return `<tr><td>${k+1}</td><td>${p?esc(p.name)+(OUT.has(r.id)?' <span class="tag wd">withdrawn</span>':'')+`<small>${esc(p.uni)}</small>`:esc(L?L.b:'—')+(L?`<small>${esc(L.s)}</small>`:'')}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</td></tr>`}).join('')+'</table>';
+    h+='<div class="rrm">';
+    const W=WINS(s),opts=[];for(let l=0;l<W;l++)opts.push(W+'-'+l);for(let l=W-1;l>=0;l--)opts.push(l+'-'+W);
+    for(const[i,j]of rrPairs(G.length)){
+      const a=ent(G[i]),b=ent(G[j]),nm=(id,e)=>id>0?esc(P(id).name):esc(typeof e==='string'?entLabel(e).b:'—'),r=rrScore(s,g,i,j),k=g+':'+i+':'+j;
+      let mid;
+      if(r&&r.auto)mid=`<span class="wo">${r.v[0]}–${r.v[1]} W/O</span>`;
+      else if(a>0&&b>0)mid=`<select data-sc="${k}" data-sid="${esc(s.id)}" aria-label="Score"><option value="">vs</option>${opts.map(o=>`<option value="${o}"${s.sc[k]&&s.sc[k].join('-')===o?' selected':''}>${o.replace('-','–')}</option>`).join('')}</select>`;
+      else mid='<span class="wo" style="color:var(--mut)">vs</span>';
+      h+=`<span class="a">${nm(a,G[i])}</span>${mid}<span>${nm(b,G[j])}</span>`;
+    }
+    h+='</div></div>';
+  });
+  return h+'</div>';
+}
+
+/* =================== RENDER: other views =================== */
+const PREF=new Set(['m','muhammad','mohammad','mohammed','muhammed','md','syed','sayed','khawaja','khwaja']);
+const toks=n=>norm(n).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(t=>t&&!PREF.has(t));
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const tm=(x,y)=>x===y||(x.length>=5&&y.length>=5&&lev(x,y)<=1);
+const similar=(a,b)=>{const A=toks(a),B=toks(b);if(!A.length||!B.length)return false;const[s,l]=A.length<=B.length?[A,B]:[B,A];return tm(s[0],l[0])&&s.every(x=>l.some(y=>tm(x,y)))};
+function dupGroups(){
+  const ps=players(),par=ps.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ukey(ps[i].uni)===ukey(ps[j].uni)&&similar(ps[i].name,ps[j].name))par[f(i)]=f(j);
+  const G={};ps.forEach((p,i)=>(G[f(i)]=G[f(i)]||[]).push(p));return Object.values(G).filter(g=>g.length>1);
+}
+function peopleView(){
+  const dg=dupGroups();
+  let h='<section class="pp">';
+  if(dg.length)h+=`<div class="warn"><h4>⚠ Still worth checking: similar names, same campus</h4><p>These could be different people (common names) – confirm at check-in. Use Delete for any real duplicate.</p><ul>${dg.map(g=>'<li>'+g.map(p=>esc(p.name)).join(' · ')+` <small>(${esc(g[0].uni)})</small></li>`).join('')}</ul></div>`;
+  h+=`<details class="stage" style="margin-bottom:12px"><summary>Removed as duplicate registrations (${MERGED.length})</summary><div class="in" style="padding:8px 12px"><ul style="margin:0;padding-left:18px;font-size:13px">${MERGED.map(m=>`<li><s>${esc(m[0])}</s> → kept <b>${esc(m[1])}</b> (${esc(U[m[2]]||m[2])}) – ${esc(m[3])}</li>`).join('')}</ul></div></details>`;
+  h+=`<p class="note">Add or delete players <b>before</b> the event: it redraws the qualifiers and main bracket. On the day, use <b>Withdraw</b> for no-shows – their opponent gets a walkover and nothing else changes.</p>`;
+  h+=`<form id="f"><input id="nm" placeholder="Participant name" required><input id="un" list="ul" placeholder="University / campus" required><datalist id="ul">${[...new Set([...Object.values(U),...players().map(p=>p.uni)])].sort().map(u=>`<option value="${esc(u)}">`).join('')}</datalist><button class="btn p">Add participant</button></form>`;
+  h+=`<input id="q" type="search" placeholder="Search participants…" style="width:100%;margin-bottom:10px"><ul class="pl" id="pl"></ul>`;
+  h+=`<p class="note" style="margin-top:16px"><button class="btn s" data-act="startover">Start over</button> Resets everything on this device to the original list and official draw.</p></section>`;
+  return h;
+}
+function plHTML(){
+  const q=norm(($('#q')||{}).value||'');
+  const L=players().sort((a,b)=>a.uni.localeCompare(b.uni)||a.name.localeCompare(b.name)).filter(p=>!q||norm(p.name+' '+p.uni).includes(q));
+  return L.map(p=>{const o=OUT.has(p.id);return `<li class="${o?'out':''}"><div><b>${esc(p.name)}</b><small>${esc(p.uni)}${o?' · withdrawn':''}</small></div><button class="x n" data-out="${p.id}">${o?'Reinstate':'Withdraw'}</button><button class="x" data-del="${p.id}">Delete</button></li>`}).join('')||'<li>No matches</li>';
+}
+function rulesView(){
+  const quals=S.stages.filter(s=>s.kind==='qual'),main=st('main');
+  let h='<div class="cardp"><h3>Tournament format</h3><ol class="rules">';
+  if(quals.length)h+=`<li><b>Stage 1 – Campus qualifiers.</b> Universities with 3 or more players (${quals.map(s=>esc(s.campus)).join(', ')}) play a knockout among themselves. The <b>last two left standing</b> qualify for the main bracket. Universities with 1–2 players go straight to the main bracket.</li>`;
+  if(main){const t=koStats(main);h+=`<li><b>Stage 2 – Main bracket</b> (${t.n} entrants, max 2 per university), split into <b>Group A</b> and <b>Group B</b>. The two players from the same university are placed in opposite groups, so they can only meet in the Grand Final.${t.byes&&rName(main,0)==='Play-in'?` Because there are ${t.n} entrants, ${t.plays*2} drawn players first play ${t.plays} play-in match${t.plays>1?'es':''} to make an even Round of ${main.slots.length/2}.`:''}</li>`+
+    '<li><b>Group A winner vs Group B winner</b> play the Grand Final.</li>'}
+  h+='<li>Match length: <b>Best of 3</b>, except the <b>Semi-finals and Grand Final: Best of 5</b>. Each match card shows its format.</li>';
+  h+='<li>No-shows are marked <b>withdrawn</b>; their opponent advances by walkover.</li></ol></div>';
+  h+='<div class="cardp"><h3>TEKKEN 8 – General Rules &amp; Regulations</h3><ol class="rules">'+RULES.map(r=>`<li>${esc(r)}</li>`).join('')+'</ol><p class="note">All participants are expected to comply with these rules to ensure fair play, discipline, mutual respect and the smooth conduct of the tournament.</p></div>';
+  return h;
+}
+function newView(){
+  return `<div class="cardp"><h3>Create a stage</h3>
+<p class="note">For anything the automatic format doesn't cover: a group stage, a showmatch, a separate bracket for some players, etc. Players from the same university are kept apart automatically, and you can still move anyone with <b>Edit draw</b> afterwards.</p>
+<form id="ns"><div class="frow"><input name="name" placeholder="Stage name (e.g. Group stage)" required></div>
+<div class="frow"><label><input type="radio" name="type" value="ko" checked> Knockout bracket</label><label><input type="radio" name="type" value="rr"> Group stage (everyone plays everyone in their group)</label></div>
+<div class="frow" id="ko-o">Play until <select name="keep"><option value="1">one winner</option><option value="2">2 players left</option><option value="4">4 players left</option><option value="8">8 players left</option></select><label><input type="checkbox" name="bo5" checked> Semi-finals &amp; final are Best of 5</label></div>
+<div class="frow" id="rr-o" hidden>Number of groups <select name="groups">${[1,2,3,4,6,8].map(n=>`<option${n===2?' selected':''}>${n}</option>`).join('')}</select> Matches are <select name="bo"><option value="3">Best of 3</option><option value="5">Best of 5</option></select></div>
+<div class="frow"><b>Players</b> (<span id="nsc">${NSEL.size}</span> selected) <button type="button" class="btn s" data-ns="all">All</button><button type="button" class="btn s" data-ns="none">None</button>${st('main')?'<button type="button" class="btn s" data-ns="main">Direct main-bracket entrants</button>':''}<input id="nsq" type="search" placeholder="Filter…" style="flex:1 1 140px"></div>
+<div class="pick" id="nsl"></div>
+<button class="btn p">Create stage</button></form></div>`;
+}
+function nslHTML(){
+  const q=norm(($('#nsq')||{}).value||''),by={};
+  players().filter(p=>!q||norm(p.name+' '+p.uni).includes(q)).forEach(p=>(by[p.uni]=by[p.uni]||[]).push(p));
+  return Object.keys(by).sort().map(u=>`<h5>${esc(u)} <button type="button" class="btn s" data-camp="${esc(u)}">select all</button></h5>`+
+    by[u].map(p=>`<label><input type="checkbox" data-pid="${p.id}"${NSEL.has(p.id)?' checked':''}> ${esc(p.name)}</label>`).join('')).join('')||'<p class="note">No players match.</p>';
+}
+
+/* =================== RENDER: frame =================== */
+function tabs(){
+  const t=[];if(S.stages.some(s=>s.kind==='qual'))t.push(['qual','Qualifiers']);if(st('main'))t.push(['main','Main bracket']);
+  S.stages.filter(s=>s.kind==='custom').forEach(s=>t.push([s.id,s.name]));
+  t.push(['people','Participants'],['rules','Rules & format'],['new','+ New stage']);
+  if(!t.some(x=>x[0]===VIEW))VIEW=t[0][0];
+  return t;
+}
+function render(){
+  const T=tabs();
+  $('#tabs').innerHTML=T.map(([id,n])=>`<button class="btn${VIEW===id?' on':''}" data-tab="${esc(id)}">${esc(n)}</button>`).join('');
+  const ps=players(),dg=dupGroups();
+  $('#chips').innerHTML=`<span class="chip">${ps.length} participants</span><span class="chip">${new Set(ps.map(p=>ukey(p.uni))).size} universities/campuses</span>`+
+    (S.out.length?`<span class="chip bad">${S.out.length} withdrawn</span>`:'')+(dg.length?`<button class="chip wrn" data-tab="people">⚠ ${dg.length} name(s) to check</button>`:'');
+  const v=$('#view');let h='';
+  if(VIEW==='qual'){
+    h='<p class="note"><b>Stage 1.</b> Universities with 3+ players play a campus qualifier. The last two left standing go to the main bracket. Tap a university to open its bracket.</p>';
+    S.stages.filter(s=>s.kind==='qual').forEach(s=>{const q=koQual(s),done=q.filter(x=>x>0).length;
+      h+=`<details class="stage" data-open="${esc(s.id)}"${OPEN.has(s.id)?' open':''}><summary><b>${esc(s.campus)}</b> <small>· ${s.slots.filter(x=>x!=null).length} players · ${done===q.length?'✓ Qualified: '+q.map(id=>esc(P(id).name)).join(', '):done+' of 2 qualified'}</small></summary><div class="in">${koView(s)}</div></details>`});
+  }else if(VIEW==='people')h=peopleView();
+  else if(VIEW==='rules')h=rulesView();
+  else if(VIEW==='new')h=newView();
+  else{const s=st(VIEW);if(s)h=(s.kind==='main'?'<p class="note"><b>Stage 2.</b> Qualifier slots fill in automatically as the campus qualifiers finish.</p>':'')+(s.type==='ko'?koView(s):rrView(s))}
+  v.innerHTML=h;
+  if(VIEW==='people')$('#pl').innerHTML=plHTML();
+  if(VIEW==='new')$('#nsl').innerHTML=nslHTML();
+  find(false);
+}
+
+/* =================== FIND (where's my match?) =================== */
+function journey(id){
+  const out=[];
+  for(const s of S.stages){
+    if(s.type==='ko'){const N=matchNums(s);
+      for(let r=0;r<=rootR(s);r++)for(let m=0;m<s.slots.length>>(r+1);m++){if(!N[r+'-'+m])continue;
+        const a=side(s,r,m,0),b=side(s,r,m,1);if(a!==id&&b!==id)continue;
+        const o=a===id?b:a,w=res(s,r,m),i=a===id?1:0;
+        let opp=o>0?P(o).name:o===0?'nobody':(()=>{const src=(r-1)+'-'+(2*m+i);return r>0&&N[src]?'winner of M'+N[src]:r===0?entLabel(s.slots[2*m+i]).b+' '+entLabel(s.slots[2*m+i]).s:'TBD'})();
+        const stt=w===id?'won':w>0?'lost':'next';
+        out.push({go:`${s.id}|${r}-${m}`,stage:s.kind==='qual'?s.campus+' qualifier':s.name,txt:`M${N[r+'-'+m]} · ${rName(s,r)} · ${boOf(s,r)}`,stt,opp})}
+      if(s.kind==='qual'&&koQual(s).includes(id))out.push({go:`${s.id}|`,stage:s.campus+' qualifier',txt:'Qualified for the main bracket',stt:'won',opp:''});
+    }else s.groups.forEach((G,g)=>{if(G.some(e=>ent(e)===id)){const t=standings(s,g),k=t.rows.findIndex(r=>r.id===id),r=t.rows[k];
+      out.push({go:`${s.id}|g${g}`,stage:s.name,txt:`Group ${GL(g)} · ${r.w}W ${r.l}L · currently #${k+1}`,stt:'next',opp:''})}});
+  }
+  return out;
+}
+function find(scroll){
+  const q=norm($('#find').value||'');let first=null;
+  document.querySelectorAll('#view .row[data-id]').forEach(b=>{const p=P(+b.dataset.id),hit=!!(q&&p&&norm(p.name).includes(q));b.classList.toggle('hit',hit);if(hit)first=b});
+  if(q.length<2){$('#found').innerHTML='';return}
+  const ps=players().filter(p=>norm(p.name).includes(q)).slice(0,4);
+  $('#found').innerHTML=ps.map(p=>{const j=journey(p.id);
+    return `<div class="fd"><b>${esc(p.name)}${OUT.has(p.id)?' <span class="tag wd">withdrawn</span>':''}</b><small>${esc(p.uni)}</small>`+
+      (j.length?j.map(x=>`<button data-go="${esc(x.go)}"><span class="st ${x.stt}">${x.stt==='won'?'✓ Won':x.stt==='lost'?'✗ Lost':'▶ Next'}</span> · ${esc(x.stage)} · ${esc(x.txt)}${x.opp?' · vs '+esc(x.opp):''}</button>`).join(''):'<small>Not in any stage yet.</small>')+'</div>'}).join('')||'<div class="fd"><small>No player found.</small></div>';
+  if(scroll&&first)first.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+}
+function go(target){
+  const[sid,k]=target.split('|'),s=st(sid);if(!s)return;
+  if(s.kind==='qual'){VIEW='qual';OPEN.add(sid)}else VIEW=sid;
+  render();
+  const el=k?document.getElementById(`c-${sid}-${k}`):document.querySelector(`[data-open="${CSS.escape(sid)}"]`);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+}
+
+/* =================== SHARE =================== */
+async function packState(){
+  const s=JSON.stringify(S);
+  if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z='+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
+  return 'd='+b64u(new TextEncoder().encode(s));
+}
+async function unpack(tag,str){
+  const bytes=unb64u(str);
+  if(tag==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function fromHash(){
+  const mt=location.hash.match(/^#(z|d)=([\w-]+)/);if(!mt)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  let d;try{d=await unpack(mt[1],mt[2])}catch(e){toast('That share link is damaged or incomplete.');return}
+  if(!valid(d)){toast('That link was made for a different version of the participant list, so it can’t be loaded here.');return}
+  if(JSON.stringify(d)===JSON.stringify(S))return;
+  const apply=()=>{S=d;refresh();sanitizeAll();save();render();toast('Loaded the shared tournament.')};
+  ask(anyResults()||S.added.length||S.removed.length||S.out.length||S.stages.some(s=>s.kind==='custom'),'Load the tournament from this link? It replaces what is saved on this device.',apply);
+}
+$('#share').onclick=async()=>{
+  const url=location.origin+location.pathname+'#'+await packState();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Tekken 8 Tournament',url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('Link copied. Anyone who opens it sees exactly this draw, these results and stages.')}
+  catch(e){const i=document.createElement('input');i.readOnly=true;i.value=url;toast('Copy this link:',null,i);i.select()}
+};
+
+/* =================== ACTIONS =================== */
+function commit(msg){sanitizeAll();save();render();if(msg)toast(msg)}
+function rosterChange(fn,msg){
+  ask(anyResults(),msg+' This redraws the qualifiers and main bracket and clears their results (custom stages are kept).',()=>{
+    fn();S.mod=1;refresh();const custom=S.stages.filter(s=>s.kind==='custom');S.stages=defaultStages(DRAW_SEED).concat(custom);EDIT=null;commit('Updated. Qualifiers and main bracket redrawn.')});
+}
+function stageAct(act,s){
+  if(act==='edit'){
+    if(EDIT===s.id){EDIT=null;SEL=null;commit();return}
+    ask(stageHasResults(s),'Editing the draw clears this stage’s results.',()=>{if(s.type==='ko')s.win={};else s.sc={};EDIT=s.id;SEL=null;commit()});return}
+  if(act==='redraw')return ask(true,'Redraw '+(s.campus||s.name)+'? Everyone gets a new random position'+(stageHasResults(s)?' and this stage’s results are cleared':'')+'.',()=>{
+    const seed=newSeed();
+    if(s.type==='ko'){const e=s.slots.filter(x=>x!=null);s.slots=drawSlots(e,s.kind==='main'?mainKey:entKey,seed);s.win={}}
+    else{s.groups=makeGroups(s.groups.flat(),s.groups.length,entKey,seed);s.sc={}}
+    S.mod=1;EDIT=null;commit('Redrawn. Press “Share link” so everyone sees the new draw.')});
+  if(act==='reset')return stageHasResults(s)?ask(true,'Clear all results in '+(s.campus||s.name)+'? Withdrawals are kept.',()=>{if(s.type==='ko')s.win={};else s.sc={};commit('Results cleared.')}):toast('No results to clear.');
+  if(act==='del'){
+    const deps=S.stages.filter(x=>x!==s&&(x.slots||x.groups.flat()).some(e=>typeof e==='string'&&e.split('|')[1]===s.id));
+    return ask(true,'Delete the stage “'+s.name+'”'+(deps.length?' and the stage that depends on it ('+deps.map(x=>x.name).join(', ')+')':'')+'?',()=>{
+      S.stages=S.stages.filter(x=>x!==s&&!deps.includes(x));EDIT=null;VIEW='main';commit('Stage deleted.')})}
+  if(act==='kofrom'){
+    const top=+document.querySelector(`[data-top="${CSS.escape(s.id)}"]`).value,e=[];
+    s.groups.forEach((G,g)=>{for(let r=0;r<Math.min(top,G.length);r++)e.push(`G|${s.id}|${g}|${r}`)});
+    if(e.length<2)return toast('Not enough players to make a knockout.');
+    const id='c'+S.seq++;S.stages.push({id,type:'ko',kind:'custom',name:s.name+' – knockout',keep:1,bo5:2,halves:false,win:{},slots:drawSlots(e,entKey,newSeed())});
+    VIEW=id;commit('Knockout created. It fills in as the groups finish.');
+  }
+}
+const mainKey=e=>{if(typeof e==='string'){const s=st(e.split('|')[1]);return s&&s.campus?ukey(s.campus):entKey(e)}return entKey(e)};
+
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;VIEW=b.dataset.tab;EDIT=null;SEL=null;render();window.scrollTo({top:0})};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){VIEW=b.dataset.tab;render()}};
+$('#found').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+$('#find').oninput=()=>find(true);
+const V=$('#view');
+V.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.open){d.open?OPEN.add(d.dataset.open):OPEN.delete(d.dataset.open)}},true);
+V.onclick=e=>{
+  const t=e.target;
+  const act=t.closest('[data-act]');
+  if(act){if(act.dataset.act==='startover')return ask(true,'Reset everything on this device (results, withdrawals, edits, custom stages)?',()=>{fresh();EDIT=null;VIEW='main';commit('Back to the original list and official draw.')});
+    const s=st(act.dataset.sid);if(s)stageAct(act.dataset.act,s);return}
+  const sw=t.closest('.row.sw');
+  if(sw){const s=st(sw.dataset.s),k=+sw.dataset.slot;
+    if(!SEL||SEL.s!==s.id){SEL={s:s.id,k};render();return}
+    if(SEL.k===k){SEL=null;render();return}
+    const a=SEL.k,sl=s.slots.slice();[sl[a],sl[k]]=[sl[k],sl[a]];
+    if(sl[a&~1]==null&&sl[a|1]==null||sl[k&~1]==null&&sl[k|1]==null){SEL=null;render();return toast('That would leave a match with two byes.')}
+    s.slots=sl;S.mod=1;SEL=null;commit();return}
+  const gm=t.closest('[data-gm]');
+  if(gm){const s=st(gm.dataset.sid),[g,i]=gm.dataset.gm.split(':').map(Number);
+    if(!SEL||SEL.s!==s.id){SEL={s:s.id,g,i};render();return}
+    if(SEL.g===g){SEL={s:s.id,g,i};render();return}
+    [s.groups[SEL.g][SEL.i],s.groups[g][i]]=[s.groups[g][i],s.groups[SEL.g][SEL.i]];s.sc={};S.mod=1;SEL=null;commit();return}
+  const row=t.closest('.row[data-id]');
+  if(row&&!row.disabled){const s=st(row.dataset.s),k=row.dataset.r+'-'+row.dataset.m,id=+row.dataset.id;
+    if(s.win[k]===id)delete s.win[k];else s.win[k]=id;commit();return}
+  const o=t.closest('[data-out]');
+  if(o){const id=+o.dataset.out,p=P(id);if(OUT.has(id))S.out=S.out.filter(x=>x!==id);else S.out.push(id);OUT=new Set(S.out);
+    commit(OUT.has(id)?p.name+' withdrawn. Their opponents advance by walkover; results so far are kept.':p.name+' reinstated.');return}
+  const d=t.closest('[data-del]');
+  if(d){const id=+d.dataset.del,p=P(id);rosterChange(()=>{if(id>BASE.length)S.added=S.added.filter(x=>x.id!==id);else S.removed.push(id);S.out=S.out.filter(x=>x!==id)},'Delete '+p.name+'? If they are just a no-show, use Withdraw instead.');return}
+  const ns=t.closest('[data-ns]');
+  if(ns){const k=ns.dataset.ns;if(k==='none')NSEL.clear();else if(k==='all')players().forEach(p=>NSEL.add(p.id));
+    else if(k==='main')st('main').slots.forEach(e=>{if(typeof e==='number')NSEL.add(e)});$('#nsl').innerHTML=nslHTML();$('#nsc').textContent=NSEL.size;return}
+  const cp=t.closest('[data-camp]');
+  if(cp){players().filter(p=>p.uni===cp.dataset.camp).forEach(p=>NSEL.add(p.id));$('#nsl').innerHTML=nslHTML();$('#nsc').textContent=NSEL.size}
+};
+V.onchange=e=>{
+  const t=e.target;
+  if(t.dataset.sc){const s=st(t.dataset.sid);if(t.value)s.sc[t.dataset.sc]=t.value.split('-').map(Number);else delete s.sc[t.dataset.sc];commit();return}
+  if(t.dataset.pid){t.checked?NSEL.add(+t.dataset.pid):NSEL.delete(+t.dataset.pid);$('#nsc').textContent=NSEL.size;return}
+  if(t.name==='type'){$('#ko-o').hidden=t.value!=='ko';$('#rr-o').hidden=t.value!=='rr'}
+};
+V.oninput=e=>{if(e.target.id==='q')$('#pl').innerHTML=plHTML();if(e.target.id==='nsq')$('#nsl').innerHTML=nslHTML()};
+V.onsubmit=e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='f'){const name=$('#nm').value.trim().replace(/\s+/g,' '),uni=canonUni($('#un').value);if(!name||!uni)return;
+    if(players().some(x=>pkey(x)===pkey({name,uni})))return toast('“'+name+'” from '+uni+' is already registered.');
+    rosterChange(()=>{S.added.push({id:Math.max(BASE.length,...S.added.map(p=>p.id))+1,name,uni})},'Add '+name+'?');return}
+  if(f.id==='ns'){
+    const fd=new FormData(f),name=String(fd.get('name')).trim()||'Custom stage',ids=[...NSEL].filter(id=>!RM.has(id)).sort((a,b)=>a-b),type=fd.get('type'),id='c'+S.seq++;
+    if(type==='rr'){const k=+fd.get('groups');if(ids.length<k*2)return toast('Need at least '+k*2+' players for '+k+' groups.');
+      S.stages.push({id,type:'rr',kind:'custom',name,bo:+fd.get('bo'),sc:{},groups:makeGroups(ids,k,entKey,newSeed())})}
+    else{const keep=+fd.get('keep');if(ids.length<Math.max(2,keep+1))return toast('Pick more players than the number that should be left.');
+      S.stages.push({id,type:'ko',kind:'custom',name,keep,bo5:keep===1&&fd.get('bo5')?2:0,halves:false,win:{},slots:drawSlots(ids,entKey,newSeed())})}
+    NSEL.clear();VIEW=id;commit('Stage “'+name+'” created.');
+  }
+};
+window.addEventListener('hashchange',fromHash);
+
+/* =================== PRINT (A4 landscape) ===================
+   Classic paper bracket: write each player's name on a line, the games won in the
+   box at the end of the line, and the winner's name on the line in the next column. */
+const PW=277,PH=170,RED='#c1272d';
+function tx(x,y,t,fs,o={}){
+  const fit=o.max&&t.length*fs*.53>o.max?` textLength="${o.max.toFixed(2)}" lengthAdjust="spacingAndGlyphs"`:'';
+  return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs.toFixed(2)}"${o.a?` text-anchor="${o.a}"`:''}${o.w?` font-weight="${o.w}"`:''} fill="${o.f||'#111'}"${o.i?' font-style="italic"':''}${fit}>${esc(t)}</text>`;
+}
+const units=(s,top,lo,hi)=>{let u=0;for(let m=lo<<top;m<(hi+1)<<top;m++)u+=isBye(s,m)?1:2;return u};
+// Draws the subtree(s) of stage s whose roots are matches lo..hi in round `top`.
+function bracketSVG(s,top,lo,hi,win,cap){
+  const pairs=[];for(let m=lo<<top;m<(hi+1)<<top;m++)pairs.push(m);
+  const hasR0=top===0||pairs.some(m=>!isBye(s,m)),c=r=>hasR0?r:r-1,ncol=c(top+1)+1;
+  let u=0;const out={},r0={};
+  for(const m of pairs){if(isBye(s,m)){out['0-'+m]=u+.5;u+=1}else{r0[m]=[u+.5,u+1.5];out['0-'+m]=u+1;u+=2}}
+  for(let r=1;r<=top;r++)for(let m=lo<<(top-r);m<(hi+1)<<(top-r);m++)out[r+'-'+m]=(out[(r-1)+'-'+2*m]+out[(r-1)+'-'+(2*m+1)])/2;
+  const HD=8,unit=Math.min((PH-HD-6)/u,22),y0=HD+(PH-HD-6-unit*u)/2;
+  const colW=Math.min(PW/ncol,72),x0=(PW-colW*ncol)/2,X=k=>x0+k*colW,Y=v=>y0+v*unit;
+  const fs=Math.max(2.7,Math.min(3.6,unit*.37)),N=matchNums(s);
+  let g='';
+  for(let r=hasR0?0:1;r<=top;r++)g+=tx(X(c(r))+1,4.5,rName(s,r).toUpperCase()+' · '+boOf(s,r),2.6,{w:700,f:'#777'});
+  g+=tx(X(ncol-1)+1,4.5,win.toUpperCase(),2.6,{w:700,f:RED});
+  const line=(col,y,id,caption,box,last)=>{
+    const x1=X(col)+.8,x2=last?X(col)+colW-3:X(col+1);
+    let h=`<line x1="${x1.toFixed(2)}" y1="${y.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y.toFixed(2)}" stroke="#222" stroke-width="${last?.5:.3}"/>`;
+    if(box)h+=`<rect x="${(X(col+1)-7.4).toFixed(2)}" y="${(y-4.6).toFixed(2)}" width="6.6" height="4.6" fill="none" stroke="#888" stroke-width=".25" rx=".6"/>`;
+    const p=id>0&&P(id);
+    if(p)h+=tx(x1+.8,y-1.1,p.name,last?fs+.4:fs,{w:600,max:colW-(box?11:5)})+tx(x1+.8,y+2.6,p.uni,2.1,{f:'#777',max:colW-(box?4:5)});
+    else if(caption)h+=tx(x1+.8,y+2.6,caption,2.2,{f:'#888',i:1,max:colW-4});
+    return h;
+  };
+  const conn=(col,ya,yb,k,r)=>{const x=X(col+1),mid=(ya+yb)/2,[rr,mm]=k.split('-').map(Number),known=res(s,rr,mm)>0;
+    return `<line x1="${x.toFixed(2)}" y1="${ya.toFixed(2)}" x2="${x.toFixed(2)}" y2="${yb.toFixed(2)}" stroke="#222" stroke-width=".3"/>`+
+      (N[k]?(r===top?tx(x-1.5,mid+1,'M'+N[k]+' · '+boOf(s,r),2.25,{f:RED,w:600,a:'end'}):tx(x+1.2,mid+(known?5.4:2.8),'M'+N[k]+' · '+boOf(s,r),2.25,{f:RED,w:600})):'')};
+  const capOf=e=>{if(typeof e!=='string')return '';const L=entLabel(e),q=e.split('|');return L.b+' · '+L.s+(PAGEOF[q[1]+'|'+q[2]]?' (p. '+PAGEOF[q[1]+'|'+q[2]]+')':'')};
+  for(const m of pairs)if(!isBye(s,m)&&hasR0){const[a,b]=r0[m].map(Y);
+    g+=line(c(0),a,side(s,0,m,0),capOf(s.slots[2*m]),1)+line(c(0),b,side(s,0,m,1),capOf(s.slots[2*m+1]),1)+conn(c(0),a,b,'0-'+m,0)}
+  for(let r=1;r<=top;r++)for(let m=lo<<(top-r);m<(hi+1)<<(top-r);m++){
+    const ys=[0,1].map(i=>Y(out[(r-1)+'-'+(2*m+i)]));
+    [0,1].forEach(i=>{const ch=2*m+i;let cp='';if(r===1&&isBye(s,ch))cp=capOf(s.slots[2*ch]??s.slots[2*ch+1]);g+=line(c(r),ys[i],side(s,r,m,i),cp,1)});
+    g+=conn(c(r),ys[0],ys[1],r+'-'+m,r)}
+  for(let m=lo;m<=hi;m++){const y=Y(out[top+'-'+m]),w=res(s,top,m);
+    g+=line(ncol-1,y,w,'',0,1);if(cap(m))g+=tx(X(ncol-1)+1.6,y+(w>0?5.6:3),cap(m),2.4,{f:RED,w:700,max:colW-5})}
+  return `<svg viewBox="0 0 ${PW} ${PH}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${g}</svg>`;
+}
+let PAGEOF={};
+function printPlan(){
+  const pages=[],main=st('main'),half=main?main.slots.length/2:0;
+  const dest=(sid,k)=>{if(!main)return null;const i=main.slots.indexOf('Q|'+sid+'|'+k);return i<0?null:(main.halves?'main-'+(i<half?0:1):'main')};
+  pages.push({id:'cover'});
+  for(const s of S.stages.filter(x=>x.kind==='qual').sort((a,b)=>a.campus.localeCompare(b.campus))){
+    const top=rootR(s),keep=s.keep||1,split=keep>1&&units(s,top,0,keep-1)>22;
+    if(split)for(let k=0;k<keep;k++)pages.push({id:s.id+'#'+k,s,top,lo:k,hi:k,part:[k+1,keep]});
+    else pages.push({id:s.id,s,top,lo:0,hi:keep-1});
+  }
+  if(main){if(main.halves&&KR(main)>=2){pages.push({id:'main-0',s:main,top:KR(main)-2,lo:0,hi:0,grp:0},{id:'main-1',s:main,top:KR(main)-2,lo:1,hi:1,grp:1},{id:'gf',s:main})}
+    else pages.push({id:'main',s:main,top:rootR(main),lo:0,hi:0})}
+  for(const s of S.stages.filter(x=>x.kind==='custom'))pages.push(s.type==='ko'?{id:s.id,s,top:rootR(s),lo:0,hi:(s.keep||1)-1}:{id:s.id,s,rr:1});
+  const num={};pages.forEach((p,i)=>num[p.id]=i+1);
+  PAGEOF={};
+  for(const p of pages)if(p.s&&p.s.kind==='qual')for(let k=p.lo;k<=p.hi;k++)PAGEOF[p.s.id+'|'+k]=num[p.id];
+  return{pages,num,dest};
+}
+function printHTML(){
+  const{pages,num,dest}=printPlan(),T=pages.length,dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const head=(title,sub,i)=>`<div class="ph"><div><h2>${title}</h2><p>${sub}</p></div><div class="r"><b>TEKKEN 8</b><br>Page ${i} of ${T}<br>${S.mod?'Edited draw':'Draw code '+esc(DRAW_SEED)} · ${dt}</div></div>`;
+  const main=st('main');
+  return pages.map((p,ix)=>{const i=ix+1;
+    if(p.id==='cover'){
+      const quals=S.stages.filter(x=>x.kind==='qual');
+      const toc=pages.slice(1).map((q,k)=>{const nm=q.id==='gf'?'Grand Final':q.grp!=null?'Main bracket · Group '+GL(q.grp):q.s.kind==='qual'?q.s.campus+' qualifier'+(q.part?' (part '+q.part[0]+' of '+q.part[1]+')':''):q.s.name;return `<tr><td>${esc(nm)}</td><td>${k+2}</td></tr>`}).join('');
+      let fmt='';
+      if(quals.length)fmt+=`<li><b>Stage 1 – Campus qualifiers.</b> Universities with 3 or more players play a knockout among themselves. The <b>last two left standing</b> go to the main bracket. Universities with 1–2 players go straight to the main bracket.</li>`;
+      if(main){const t=koStats(main);fmt+=`<li><b>Stage 2 – Main bracket</b>: ${t.n} players (max 2 per university) in <b>Group A</b> and <b>Group B</b>. Players from the same university are in opposite groups, so they can only meet in the Grand Final.${t.byes&&rName(main,0)==='Play-in'?` ${t.plays} play-in match${t.plays>1?'es':''} first, to make an even Round of ${main.slots.length/2}.`:''}</li><li><b>Grand Final:</b> Group A winner vs Group B winner.</li>`}
+      fmt+='<li>All matches <b>Best of 3</b> (first to 2), except the <b>Semi-finals and Grand Final: Best of 5</b> (first to 3). Every match is labelled, e.g. <b>M12 · Bo3</b>.</li>';
+      return `<section class="pg cov"><h1>TEKKEN 8 <span>Tournament Brackets</span></h1><div class="meta">Each campus counts as its own university · ${players().length} players · ${S.mod?'Edited draw':'Official draw (code '+esc(DRAW_SEED)+')'} · Printed ${dt}</div>
+<div class="cols"><div><h3>Format</h3><ol>${fmt}</ol><h3>How to fill in</h3><ul><li>Write the <b>games won</b> in the box at the end of each player's line.</li><li>Write the <b>winner's name</b> on the line in the next column.</li><li>Grey <i>“Qualifier 1 · …”</i> lines: write in that campus's qualifier when it finishes (page shown in brackets).</li><li>No-show: write <b>W/O</b> and advance the opponent.</li></ul><h3>Pages</h3><table>${toc}</table></div>
+<div><h3>General rules &amp; regulations</h3><ol>${RULES.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div></div></section>`;
+    }
+    if(p.id==='gf'){
+      const s=p.s,R=KR(s),N=matchNums(s),A=res(s,R-2,0),B=res(s,R-2,1),C=res(s,R-1,0);
+      const colW=95,x0=(PW-2*colW)/2,ya=55,yb=115,ym=85,nm=(id,y,big)=>{const q=id>0&&P(id);return q?tx(x0+(y===ym?colW:0)+2,y-1.6,q.name,big?6:4.6,{w:700,max:colW-14})+tx(x0+(y===ym?colW:0)+2,y+4,q.uni,2.8,{f:'#777'}):''};
+      const ln=(x1,x2,y,w)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#222" stroke-width="${w}"/>`;
+      const g=tx(x0,ya-12,'GROUP A WINNER',3,{w:700,f:'#777'})+ln(x0,x0+colW,ya,.4)+nm(A,ya)+tx(x0+2,ya+4.4,A>0?'':'from page '+num['main-0'],2.8,{f:'#888',i:1})+
+        tx(x0,yb-12,'GROUP B WINNER',3,{w:700,f:'#777'})+ln(x0,x0+colW,yb,.4)+nm(B,yb)+tx(x0+2,yb+4.4,B>0?'':'from page '+num['main-1'],2.8,{f:'#888',i:1})+
+        `<rect x="${x0+colW-12}" y="${ya-7}" width="10" height="7" fill="none" stroke="#888" stroke-width=".3" rx=".8"/><rect x="${x0+colW-12}" y="${yb-7}" width="10" height="7" fill="none" stroke="#888" stroke-width=".3" rx=".8"/>`+
+        `<line x1="${x0+colW}" y1="${ya}" x2="${x0+colW}" y2="${yb}" stroke="#222" stroke-width=".4"/>`+tx(x0+colW+2,ym+6,'M'+N[(R-1)+'-0']+' · GRAND FINAL · Bo5 (first to 3)',3,{w:700,f:RED})+
+        ln(x0+colW,x0+2*colW,ym,.8)+nm(C,ym,1)+tx(x0+colW+2,ym-14,'🏆 CHAMPION',4,{w:700,f:RED});
+      return `<section class="pg">${head('Grand Final','Group A winner vs Group B winner · Best of 5',i)}<svg viewBox="0 0 ${PW} ${PH}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">${g}</svg></section>`;
+    }
+    const s=p.s;
+    if(p.rr){
+      return `<section class="pg">${head(esc(s.name),'Group stage · Best of '+(s.bo||3)+' · write games won for the row player in each box',i)}<div class="rrp">`+s.groups.map((G,g)=>{
+        const nm=e=>{const id=ent(e),q=id>0&&P(id);return q?esc(q.name):esc(typeof e==='string'?entLabel(e).b:'—')};
+        return `<div><h4>Group ${GL(g)}</h4><table><tr><th>Player</th>${G.map((_,k)=>`<th>${k+1}</th>`).join('')}<th>W</th><th>Rank</th></tr>${G.map((e,r)=>`<tr><td>${r+1}. ${nm(e)}</td>${G.map((_,k)=>`<td class="${k===r?'x':''}"></td>`).join('')}<td></td><td></td></tr>`).join('')}</table></div>`}).join('')+'</div></section>';
+    }
+    let title,sub,win,cap;
+    if(s.kind==='qual'){
+      const d=k=>{const pg=dest(s.id,k);return pg?'Group '+(pg==='main'?'':GL(+pg.split('-')[1]))+' (p. '+num[pg]+')':'main bracket'};
+      title=esc(s.campus)+' · Campus qualifier'+(p.part?` <small style="font-weight:400;font-size:3.6mm">part ${p.part[0]} of ${p.part[1]}</small>`:'');
+      sub=p.part?`${s.slots.filter(x=>x!=null).length} players in total. The winner of this page is <b>Qualifier ${p.lo+1}</b> → main bracket ${d(p.lo)}.`:
+        `${s.slots.filter(x=>x!=null).length} players. The ${p.hi>p.lo?'two players on the right qualify':'player on the right qualifies'} for the main bracket: ${[...Array(p.hi-p.lo+1)].map((_,j)=>'Qualifier '+(p.lo+j+1)+' → '+d(p.lo+j)).join(', ')}.`;
+      win='Qualified';cap=k=>'QUALIFIER '+(k+1)+' → '+d(k);
+    }else if(p.grp!=null){
+      title='Main bracket · Group '+GL(p.grp);sub=`Write in each “Qualifier” when its campus qualifier finishes. The group winner goes to the <b>Grand Final (p. ${num.gf})</b>. Semi-final is Best of 5.`;
+      win='Group '+GL(p.grp)+' winner';cap=()=>'→ GRAND FINAL (p. '+num.gf+')';
+    }else{title=esc(s.name);sub=(s.keep||1)>1?'The players on the right qualify.':'Knockout bracket.';win=(s.keep||1)>1?'Qualified':'Winner';cap=()=>''}
+    return `<section class="pg">${head(title,sub,i)}${bracketSVG(s,p.top,p.lo,p.hi,win,cap)}</section>`;
+  }).join('');
+}
+$('#prt').onclick=()=>{$('#print').innerHTML=printHTML();setTimeout(()=>window.print(),50)};
+window.addEventListener('afterprint',()=>{$('#print').innerHTML=''});
+
+/* =================== START =================== */
+try{const t=JSON.parse(localStorage.getItem(KEY));if(valid(t)){S=t;refresh()}else if(t)stale=true}catch(e){}
+if(!S)fresh();
+sanitizeAll();render();fromHash();
+if(stale)toast('The participant list was updated, so the tournament was redrawn.');
+</script></body></html>
